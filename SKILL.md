@@ -27,7 +27,7 @@ description: 从单篇中英文科研 PDF 生成与原文章节对齐的结构�
    ```
 
    `pages.jsonl` 每行是一页，含 1-based 页码、页面尺寸、逐词/逐行 bbox、阅读顺序、章节、原文与空白归一文本。`baseline` 仅用于对照，不用于正式结果。
-4. 逐页阅读文本；双栏按输出顺序使用，但仍需结合 bbox 和章节标题检查跨栏标题、表格与页眉页脚。无文本层页面不得猜测。表格结构抽不准时，保留表题、页码、可确认单元格及限制，不拼凑行列。
+4. 逐页阅读文本；双栏按输出顺序使用，但仍需结合 bbox 和章节标题检查跨栏标题、表格与页眉页脚。无文本层页面写入 `limits`，不得猜测。表格结构抽不准时，保留表题、页码、可确认单元格及限制，不拼凑行列。
 5. 将经 Agent 阅读的草稿写为 `/app/work/draft.json`，结构遵循字段字典。每条实质性结论至少有一个 `evidence` 锚点；`quote` 是该页原文的短而完整的连续片段，须包含支撑结论所需的数字、单位和条件。缺失字段使用空数组，由核验器写入 `not_reported`。可复用点使用 `claim_type=inference`，不得冒充作者结论。
 6. 摘要与结果分开记录 `source_context`。同一指标出现不同数值、样本或条件时分别建 claim 并保留各自出处，不投票、不平均、不用摘要覆盖结果。指标保留 `metric/value/unit/sample/conditions/source_context`；原文未给的信息写 `not_reported`。
 7. 执行硬核验并生成全部交付物：
@@ -40,7 +40,7 @@ description: 从单篇中英文科研 PDF 生成与原文章节对齐的结构�
      --out-dir /app/output
    ```
 
-8. 阅读 `unverified.json`、`contract_report.json` 与 `result.json`。若锚点未命中，回到相同页码修改草稿中的短引文或标为不确定，再重新执行 `verify`；不要直接修改 `result.json` 伪装通过。优先人工抽查结论数字、单位、样本、方法条件、页码及章节。跨行引文按整段匹配位置回填行号。
+8. 阅读 `unverified.json`、`contract_report.json` 与 `result.json`。若锚点未命中，回到相同页码修改草稿中的短引文或标为不确定，再重新执行 `verify`；不要直接修改 `result.json` 伪装通过。优先人工抽查结论数字、单位、样本、方法条件、页码及章节。
 9. 最终保留 `result.json`、`paper_card.md`、`evidence_map.md/.csv`、`pages.jsonl`、`unverified.json`、`contract_report.json`。`status=success` 仅表示合同与引文机械核验通过，不等于科学结论经独立复现。
 
 ## 本地最小闭环
